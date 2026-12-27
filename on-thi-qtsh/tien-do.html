@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self';style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Sao lưu tiến độ · QTSH 2 &amp; 3</title>
+<link rel="stylesheet" href="so-tay.css"><script src="tien-do.js" defer></script>
+</head><body><main>
+<header><a href="./">← Sổ học QTSH</a><span>Truyền nhiệt &amp; Truyền khối</span></header>
+<h1>Sao lưu tiến độ</h1>
+<p class="lead">Mở trang này bằng trình duyệt và hồ sơ bạn đã dùng để học. Bạn có thể lưu lại bài đang đọc, ghi chú, kết quả luyện tập và các đề đang làm.</p>
+<div id="summary" aria-live="polite">Đang kiểm tra dữ liệu trên trình duyệt này…</div>
+<div class="grid">
+<section><h2>Trên máy đang học</h2><p>Tải một bản sao về máy trước khi đổi trình duyệt, chuyển thiết bị hoặc dọn dữ liệu trang web.</p>
+<button id="download" disabled>Xuất tiến độ</button>
+<p class="sub">Giữ tệp JSON ở nơi riêng tư. Mở trang hoặc xuất tệp không thay đổi bài đang làm.</p>
+</section>
+<section><h2>Trên máy muốn học tiếp</h2><p>Chọn tệp QTSH đã xuất để xem trước. Đóng các thẻ bài học khác trước khi nhập để tránh lưu đè.</p>
+<input type="file" accept=".json,application/json" id="file" hidden>
+<button class="secondary" type="button" id="select" disabled>Nhập từ JSON</button>
+<p class="sub">Trang chỉ đọc tệp ngay trên máy bạn. Chỉ dùng tệp do chính bạn đã xuất.</p>
+</section>
+</div>
+<section id="previewArea" hidden>
+<h2>Kiểm tra trước khi nhập</h2>
+<p id="preview"></p>
+<label id="overwriteRow" hidden><input type="checkbox" id="overwrite"> Dùng dữ liệu trong tệp cho những mục khác nhau. Trình duyệt sẽ tải một bản dự phòng trước khi thay thế.</label>
+<button id="apply">Nhập phần còn thiếu</button> <button id="cancel" class="secondary">Hủy</button>
+</section>
+<div id="notice" role="status" tabindex="-1"></div>
+<details><summary>Vì sao chưa thấy tiến độ cũ?</summary>
+<p>Trang lưu trên từng hồ sơ trình duyệt. Hãy thử lại đúng máy, đúng hồ sơ và đúng đường dẫn bạn dùng trước đây. Nếu bạn học từ tệp HTML trên ổ đĩa, dữ liệu đó có thể nằm riêng với bản web. Dữ liệu đã xóa cần bản sao để khôi phục.</p>
+<p>Thời gian đếm ngược chỉ lưu trong phiên của một số bài sẽ không chuyển sang máy khác. Với đề đang tính giờ, hãy hoàn thành trước khi chuyển máy.</p>
+</details>
+<footer><a href="qtsh2.html">QTSH 2</a><a href="qtsh3.html">QTSH 3</a><a href="nuoc-rut-qtsh3/">Nước rút</a><a href="nuoc-rut-qtsh3/in-45/">45 đề thi thử</a></footer>
+</main></body></html>
