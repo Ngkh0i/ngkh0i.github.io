@@ -83,7 +83,7 @@
   if(gateway){base=document.querySelector('#personal')}
   else{
    host=document.createElement('div');host.id='ngk-shelf';document.body.append(host);const root=host.attachShadow({mode:'open'});
-   root.innerHTML='<link rel="stylesheet" href="/so-hoc/so.css?v=1"><button id="dock" type="button" aria-label="Mở sổ riêng" hidden><i></i>Sổ riêng</button><dialog aria-labelledby="panel-title"><div class="bar"><strong id="panel-title">Sổ học cá nhân</strong><button id="close" type="button" aria-label="Đóng sổ riêng">Đóng ×</button></div><div id="panel"></div></dialog>';
+   root.innerHTML='<link rel="stylesheet" href="/so-hoc/so.css?v=web2a"><button id="dock" type="button" aria-label="Mở sổ riêng" hidden><i></i>Sổ riêng</button><dialog aria-labelledby="panel-title"><div class="bar"><strong id="panel-title">Sổ học cá nhân</strong><button id="close" type="button" aria-label="Đóng sổ riêng">Đóng ×</button></div><div id="panel"></div></dialog>';
    dock=root.getElementById('dock');modal=root.querySelector('dialog');base=root.getElementById('panel');
    root.querySelector('link').onload=()=>dock.hidden=false;
    if(root.querySelector('link').sheet)dock.hidden=false;
@@ -94,17 +94,75 @@
  }
  function heading(t){return gateway?'<h1>'+t+'</h1>':'<h2>'+t+'</h2>'}
  function welcome(s=''){
-  base.innerHTML='<div class="hero">'+heading(challenge?'Kết nối máy này':'Học bằng tài khoản GitHub')+
-   '<p class="lead">'+(challenge?'GitHub đã xác nhận tài khoản trên máy. Khi kết nối, sổ sẽ đối chiếu tiến độ của cả ba bộ học với kho riêng của bạn.':'Phần riêng dành cho chủ kho. Bạn vẫn có thể mở các bài học công khai mà không cần đăng nhập.')+'</p></div><section class="box">'+
+  base.innerHTML='<div class="hero">'+heading(challenge?'Kết nối máy này':'Một sổ cho ba bộ học')+
+   '<p class="lead">'+(challenge?'GitHub đã xác nhận tài khoản trên máy. Khi kết nối, sổ sẽ đối chiếu tiến độ của cả ba bộ học với kho riêng của bạn.':'Đăng nhập để xem học liệu riêng và học tiếp từ máy khác. Các bài học công khai luôn mở được bằng đường dẫn cũ.')+'</p></div><section class="box">'+
    (challenge?'<button class="primary" id="pair">Kết nối máy này</button><p class="note">Nếu trình duyệt hỏi về mạng cục bộ, chọn Cho phép để liên lạc với SoHoc.exe trên chính máy này. Chỉ kết nối trên máy cá nhân. Giữ cửa sổ ứng dụng mở trong lúc học.</p>':
-   '<h2>Đăng nhập một lần trên mỗi máy</h2><ol><li>Tải gói Windows từ kho GitHub riêng, giải nén cả thư mục.</li><li>Mở <b>SoHoc.exe</b>. Nếu được yêu cầu, đăng nhập trên github.com bằng tài khoản chủ kho. Giữ cửa sổ ứng dụng mở.</li><li>Bấm <b>Kết nối máy này</b> ở thẻ vừa mở. Phiên dùng chung cho HK262, QTSH và ba môn Sinh.</li></ol><div class="actions"><a target="_blank" rel="noopener noreferrer" class="act primary" href="'+dl+'">Tải ứng dụng Windows</a><a href="https://github.com/Ngkh0i/so-hoc-ca-nhan" target="_blank" rel="noopener">Hướng dẫn riêng ↗</a></div><p class="note">Nếu đã có ứng dụng, chỉ cần mở lại SoHoc.exe. Hiện lỗi 404 khi tải thì hãy kiểm tra tài khoản trên GitHub.</p>')+
+   '<div class="actions"><button class="primary" id="github">Đăng nhập bằng GitHub</button><span class="note">Chỉ dành cho tài khoản Ngkh0i</span></div><p class="note">Trên máy đã dùng để học, hãy đăng nhập trước và chờ sổ báo đã đồng bộ. Sau đó mở cùng đường dẫn trên máy mới.</p><details class="old"><summary>Dùng ứng dụng Windows đã có</summary><p class="note">Nếu muốn tiếp tục dùng cách cũ, mở SoHoc.exe rồi chọn Kết nối máy này trong thẻ mới. Giữ ứng dụng mở khi học theo cách này. <a target="_blank" rel="noopener noreferrer" href="'+dl+'">Tải bản Windows</a></p></details>' )+
    '<p id="result" role="status"></p></section>';
-  if(challenge)el('pair').onclick=pair;
+  if(challenge)el('pair').onclick=pair;else el('github').onclick=loginGitHub;
   mark(s,!!s)
  }
+ const onlineURL='https://so-hoc-ngkh0i.ngockhoinguyenpy.workers.dev', oauthKey='sohoc-oauth2',returnKey='sohoc-return2';
+ const web=k=>typeof k==='string'&&/^w\.[0-9a-f]{64}$/.test(k);
+ const hex=bytes=>Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
+ const rnd=()=>hex(crypto.getRandomValues(new Uint8Array(32)));
+ async function loginGitHub(){
+  const b=el('github');b.disabled=true;
+  try{
+   if(!('DecompressionStream'in window)||!navigator.locks||!window.indexedDB||!crypto.subtle)throw Error();
+   localStorage.setItem('sohoc-probe','1');localStorage.removeItem('sohoc-probe');
+   const state=rnd(),verifier=rnd(),id='w.'+rnd();
+   const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier));
+   const proof=btoa(String.fromCharCode(...new Uint8Array(hash))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+   const next=gateway?'':location.pathname+location.search+location.hash;
+   sessionStorage.removeItem(returnKey);
+   sessionStorage.setItem(oauthKey,JSON.stringify({state,verifier,id,at:Date.now(),next}));
+   const x=new URL('https://github.com/login/oauth/authorize');
+   x.search=new URLSearchParams({client_id:'Iv23liGhvfIkpjsUUZRY',redirect_uri:location.origin+'/so-hoc/dang-nhap/',state,code_challenge:proof,code_challenge_method:'S256',login:'Ngkh0i'});
+   mark('Đang chuyển sang GitHub…');
+   location.assign(x.href)
+  }catch{mark('Cần cửa sổ thông thường của Chrome hoặc Edge mới và quyền lưu dữ liệu trên máy.',true);b.disabled=false}
+ }
+ function returnToStudy(){
+  if(!gateway||!web(session))return;
+  let arg;try{arg=JSON.parse(sessionStorage.getItem(returnKey));sessionStorage.removeItem(returnKey)}catch{return}
+  if(arg?.id!==session||!arg.next||Date.now()-arg.at>15*60*1000)return;
+  const u=new URL(arg.next,location.origin);
+  if(u.origin===location.origin&&/^\/(?:hoc-hk262|on-thi-sinh-hoc|on-thi-qtsh)\//.test(u.pathname))location.replace(u.href)
+ }
+ async function limited(stream,limit){
+  const out=[],reader=stream.getReader();let len=0;
+  for(;;){const {done,value}=await reader.read();if(done)break;
+   len+=value.length;if(len>limit){await reader.cancel();throw Error('format')}out.push(value)
+  }
+  return new Blob(out)
+ }
+ async function webRequest(path,data,opts,ticket){
+  const resp=await fetch(onlineURL+'/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-SoHoc':ticket},body:JSON.stringify(data),cache:'no-store',credentials:'include',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(opts.wait||65000)});
+  if(!resp.ok)throw Error(String(resp.status));
+  if(!opts.key&&ticket!==session)throw Error('expired');
+  if(path==='read'){
+   try{
+    const rev=resp.headers.get('X-Book-Revision');
+    if(!/^[a-f0-9]{40}$/.test(rev))throw Error('format');
+    const raw=await limited(resp.body.pipeThrough(new DecompressionStream('gzip')),24*1024*1024);
+    return {...JSON.parse(await raw.text()),rev}
+   }catch{throw Error('format')}
+  }
+  if(path!=='file')return resp.json();
+  const mime=resp.headers.get('X-File-Mime'),sha=resp.headers.get('X-File-SHA'),len=Number(resp.headers.get('X-File-Size'));
+  const pdf=data.name.endsWith('.pdf'),json=data.name.endsWith('.json');
+  if(!(len>0&&len<=(pdf?200:10)*1024*1024)||!(pdf?mime==='application/pdf':json?mime==='application/json':/^image\/(png|jpeg|webp)$/.test(mime)))throw Error('format');
+  const file=pdf?await resp.blob():await limited(resp.body.pipeThrough(new DecompressionStream('deflate-raw')),len);
+  if(file.size!==len||hex(await crypto.subtle.digest('SHA-256',await file.arrayBuffer()))!==sha)throw Error('format');
+  if(ticket!==session)throw Error('expired');
+  return json?JSON.parse(await file.text()):file.slice(0,file.size,mime)
+ }
+
  async function api(path,data={},opts={}){
   const ticket=opts.key||session;
   if(!ticket)throw Error('401');
+  if(web(ticket))return webRequest(path,data,opts,ticket);
   const resp=await fetch(endpoint+'/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-SoHoc':ticket},body:JSON.stringify(data),cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(opts.wait||65000)});
   if(!resp.ok)throw Error(String(resp.status));
   if(!opts.key&&ticket!==session)throw Error('expired');
@@ -112,7 +170,7 @@
  }
  function shared(){
   let v;try{v=JSON.parse(get(storeKey))}catch{}
-  if(!v||!/^([a-f0-9]{64})$/.test(v.session)||v.expires<=Date.now())return null;
+  if(!v||!(web(v.session)||/^[a-f0-9]{64}$/.test(v.session))||!Number.isFinite(v.expires)||v.expires<=Date.now())return null;
   return v
  }
  async function pair(){
@@ -131,12 +189,12 @@
  }
  function mount(){
   const items=fileInfo.slice().sort((x,y)=>Number(y[3]===area)-Number(x[3]===area));
-  base.innerHTML='<div class="hero"><div class="row">'+heading('Sổ học của Khôi')+'<span class="count">GitHub · Ngkh0i</span></div></div>'+
+  base.innerHTML='<div class="hero"><div class="row">'+heading('Sổ học của Khôi')+'<span class="count">GitHub · Ngkh0i · '+(web(session)?'Web':'Windows')+'</span></div></div>'+
   '<section class="box"><div class="row"><div><strong>Tiến độ trên ba bộ học</strong><p id="result" role="status"></p></div><button id="sync" class="primary">Đồng bộ ngay</button></div><div id="answer" hidden></div><p class="note" id="fine">Sổ tự lưu sau khi bạn học và kiểm tra cập nhật khi quay lại. Trước khi đổi máy, bấm Đồng bộ ngay rồi đợi xác nhận.</p><button hidden id="refresh">Tải lại để xem bản mới</button></section>'+
   '<section class="box"><h2>Học liệu riêng</h2><p class="note">194 hình gốc xuất hiện cùng hình vẽ lại trong các bài HK262. Chọn tài liệu để mở bản cá nhân.</p>'+
   '<div class="actions"><button id="calendar">Lịch HK262</button><button id="viewPic">Tra hình gốc</button></div><div id="calendarList"></div><div id="picList"></div>'+
   '<div class="files">'+items.map(([n,t,count])=>'<button data-pdf="'+n+'">'+t+'<span>'+count+'</span></button>').join('')+'</div><p id="helpState" role="status"></p></section>'+
-  '<div class="actions">'+(gateway?'':'<a href="/so-hoc/" target="_blank" rel="noopener">Mở ba bộ học ↗</a>')+'<button id="exit">Ngắt kết nối</button><span class="note">Giữ lại tiến độ trong trình duyệt này.</span></div>';
+  '<div class="actions">'+(gateway?'':'<a href="/so-hoc/" target="_blank" rel="noopener">Mở ba bộ học ↗</a>')+'<button id="exit">'+(web(session)?'Đăng xuất Sổ học':'Ngắt kết nối')+'</button><span class="note">Giữ lại tiến độ trong trình duyệt này.</span></div>';
   el('sync').onclick=()=>sync(true);el('exit').onclick=()=>leave(true);
   el('calendar').onclick=calendar;el('viewPic').onclick=allPictures;
   base.querySelectorAll('[data-pdf]').forEach(b=>b.onclick=()=>pdf(b));
@@ -201,12 +259,12 @@
   const key=session,checkpoint=await localBase(),before=snap();
   const data=await api('read');lastCheck=Date.now();
   if(!session||session!==key)throw Error('expired');
-  if(!data||data.v!==1||!data.rev||!data.values||typeof data.values!=='object'||Array.isArray(data.values)||Object.entries(data.values).some(([k,v])=>!allow.test(k)||typeof v!=='string'))throw Error('format');
+  if(!data||data.v!==1||!data.rev||!(/^[a-f0-9]{40}$/).test(data.rev)||!data.values||typeof data.values!=='object'||Array.isArray(data.values)||Object.entries(data.values).some(([k,v])=>!allow.test(k)||typeof v!=='string'))throw Error('format');
   if(changed(before,snap()).length)throw Error('moved');
   const prior=checkpoint.values||{},cloud=data.values;
   const picks=options&&options.rev===data.rev&&!changed(before,options.mine).length?options.picks:{};
   // A missing item on a new or cleared device is not a request to erase history.
-  const baseline=Object.fromEntries(Object.entries(prior).filter(([k])=>Object.hasOwn(before,k)));
+  const baseline=Object.fromEntries(Object.entries(prior).filter(([k])=>Object.hasOwn(before,k)&&Object.hasOwn(cloud,k)));
   const {values,conflicts}=combine(baseline,before,cloud,picks);
   if(conflicts.length){ask({rev:data.rev,mine:before,cloud,conflicts});return}
   const upload=changed(cloud,values),pull=changed(before,values);
@@ -214,7 +272,7 @@
   let rev=data.rev;
   if(upload.length){
    if(!Object.keys(values).length)throw Error('empty');
-   const sent=await api('save',{v:1,values,rev:data.rev});rev=sent.rev
+   const sent=await api('save',{v:1,values,rev:data.rev});if(!/^[a-f0-9]{40}$/.test(sent.rev))throw Error('format');rev=sent.rev
   }
   if(session!==key)throw Error('expired');
   if(pull.length)apply(before,values);
@@ -225,7 +283,8 @@
   if(changed(values,snap()).length){dirtyAt=Date.now();mark('Bài đang thay đổi, sẽ lưu tiếp.',true);return}
   dirtyAt=0;
   mark((upload.length?'Đã lưu lên GitHub':pull.length?'Đã nhận từ GitHub':'Đã đồng bộ')+' · '+timeLabel()+' · '+Object.keys(values).length+' mục',stale);
-  if(stale&&dock)dock.lastChild.textContent='Có cập nhật'
+  if(stale&&dock)dock.lastChild.textContent='Có cập nhật';
+  returnToStudy()
  }
  let dirtyAt=0,previous='',lastTry=0;
  function signature(){const x=snap();return JSON.stringify(x,Object.keys(x).sort())}
@@ -245,10 +304,10 @@
     if(atStart!==signature()&&dirtyAt)previous=atStart
    })
   }catch(e){
-   if(e.message==='401'){leave(false,'Phiên đã hết. Mở lại SoHoc.exe để kết nối.');return}
+   if(e.message==='401'){leave(false,web(session)?again:'Phiên đã hết. Mở lại SoHoc.exe để kết nối.');return}
    if(e.message==='expired')return;
    const msg={moved:'Đang có thay đổi. Sổ sẽ thử lại sau ít giây.',memory:'Chưa ghi được dữ liệu. Kiểm tra dung lượng lưu trữ của trình duyệt.',format:'Tệp trên GitHub khác định dạng. Đã dừng để giữ bản máy.',empty:'Giữ bản trên GitHub vì trình duyệt đang trống.','422':'Bộ lưu quá lớn hoặc có mục chưa được hỗ trợ. Hãy xuất bản dự phòng.'};
-   mark(msg[e.message]||'Chưa đồng bộ. Kiểm tra mạng và cửa sổ SoHoc.exe. Tiến độ cũ trên máy vẫn còn.',true);
+   mark(msg[e.message]||(web(session)?({'403':'GitHub từ chối truy cập kho riêng. Kiểm tra quyền ứng dụng.','409':'Tệp đã đổi trên GitHub. Hãy thử đồng bộ lại.','413':'Dữ liệu quá lớn. Hãy xuất bản dự phòng.','429':'GitHub tạm giới hạn lượt truy cập. Thử lại sau.'}[e.message]||'Chưa đồng bộ. Hãy kiểm tra mạng rồi thử lại. Tiến độ trên máy vẫn còn.'):'Chưa đồng bộ. Kiểm tra mạng và cửa sổ SoHoc.exe. Tiến độ cũ trên máy vẫn còn.'),true);
    if(e.message==='moved')dirtyAt=Date.now();
   }finally{busy=false;if(act)act.disabled=false}
  }
@@ -271,7 +330,7 @@
    if(page&&!page.closed)page.location.replace(path);
    hint('Tài liệu đã sẵn sàng. Đóng thẻ PDF sau khi học xong. ');
    let a=document.createElement('a');a.textContent='Mở PDF';a.href=path;a.rel='noopener';a.target='_blank';el('helpState').append(a)
-  }catch{if(page&&!page.closed)page.close();hint('Chưa tải được PDF. Kiểm tra SoHoc.exe và thử lại.',true)}
+  }catch{if(page&&!page.closed)page.close();hint(web(session)?'Chưa mở được tệp PDF. Kiểm tra kết nối và thử lại.':'Chưa tải được PDF. Kiểm tra SoHoc.exe và thử lại.',true)}
   finally{b.disabled=false}
  }
  async function calendar(){
@@ -350,17 +409,19 @@
  }
  function leave(all=false,s=''){
   stop=true;const k=session;session='';pending=null;stale=false;clean();
-  if(k&&shared()?.session===k){localStorage.removeItem(storeKey);if(all)api('out',{},{key:k}).catch(()=>{})}
-  welcome(s||'Đã ngắt kết nối. Tiến độ vẫn được giữ trên máy.');
+  if(k&&JSON.parse(get(storeKey)||'{}')?.session===k){localStorage.removeItem(storeKey);if(all)api('out',{},{key:k}).catch(()=>{})}
+  welcome(s||(web(k)?'Đã đăng xuất Sổ học. Đóng các thẻ tài liệu đã mở. Tiến độ trên máy vẫn được giữ.':'Đã ngắt kết nối. Tiến độ vẫn được giữ trên máy.'));
  }
  function enter(v){
   stop=false;clean();session=v.session;deadline=v.expires;lastSync=0;lastCheck=0;pending=null;stale=false;dirtyAt=0;previous=signature();
   mount();mark('Đang kiểm tra GitHub…');sync(true);mountImages()
  }
+ const again='Phiên đã hết. Đăng nhập lại bằng GitHub để tiếp tục. Tiến độ vẫn ở trên máy.';
  let faults=0,pinging=false;
  async function heartbeat(){
   if(!session||stop||pinging)return;
-  if(deadline<Date.now()){leave(false,'Phiên đã hết. Nhấn Enter trong cửa sổ SoHoc.exe để mở lại.');return}
+  if(deadline<=Date.now()){leave(false,web(session)?again:'Phiên đã hết. Nhấn Enter trong cửa sổ SoHoc.exe để mở lại.');return}
+  if(web(session))return;
   pinging=true;
   try{await api('ping',{},{wait:4500});faults=0}
   catch(e){
@@ -369,11 +430,12 @@
  }
  function tick(force=false){
   if(!session||busy||stop||pending||stale||document.hidden&&!force)return;
+  if(deadline<=Date.now()){heartbeat();return}
   const now=Date.now(),v=signature();
   if(previous!==v){
    previous=v;dirtyAt=now;mark('Có thay đổi trên máy · chờ đồng bộ',true)
   }
-  if((dirtyAt&&(force||now-dirtyAt>9000&&now-lastTry>20000))||!dirtyAt&&now-lastTry>120000||!lastSync&&now-lastTry>30000)sync()
+  if((dirtyAt&&(force||now-dirtyAt>6500&&now-lastTry>12500))||!dirtyAt&&now-lastTry>120000||!lastSync&&now-lastTry>30000)sync()
  }
  setup();
  const saved=shared();if(!challenge&&saved)enter(saved);else welcome();
@@ -390,7 +452,8 @@
   if(!session)return;
   if(document.hidden)tick(true);else{heartbeat();if(!busy&&!pending&&Date.now()-lastTry>30000)sync()}
  });
+ window.addEventListener('online',()=>{if(session)sync()});
  window.addEventListener('focus',()=>{if(session)heartbeat()});
- setInterval(()=>{if(session)tick()},3500);
+ setInterval(()=>{if(session)tick()},3000);
  setInterval(()=>{if(session&&!document.hidden)heartbeat()},12000);
 })();
