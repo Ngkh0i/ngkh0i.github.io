@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nguyễn Lê Ngọc Khôi | Biology &amp; bioinformatics projects</title>
+<meta name="description" content="A biotechnology undergraduate’s collection of interactive study tools in Vietnamese. Try an example in English about RNA, protein and activity.">
+<meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23113f39'/%3E%3Cpath d='M10 6v20m13-20L10 17l13 9' stroke='%23eaffcc' stroke-width='2.6' fill='none'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#142e2b;--green:#136558;--soft:#435e59;--edge:#ccd6cc;--bg:#fbfaf5;--dark:#103b36;--gold:#ecbd72;--lime:#dafa9f;--serif:Georgia,'Times New Roman',serif;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Segoe UI',-apple-system,BlinkMacSystemFont,Arial,sans-serif}
+main,header,footer{margin:auto;width:min(1160px,90%)}
+h1,h2,h3,p,figure{margin:0}h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.08;text-wrap:balance}
+a{color:var(--green);text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover{color:#964222}a:focus-visible,button:focus-visible{outline:3px solid #d67536;outline-offset:4px}
+header,nav,.brand,.section-top,footer,.topline,.links{display:flex;align-items:center}
+header,.section-top,footer,.topline{justify-content:space-between}
+header{padding:24px 0;border-bottom:1px solid var(--edge);gap:18px}
+nav{gap:28px;font-size:15px;font-weight:550}
+nav a,.brand{text-decoration:none;color:inherit}
+.brand{gap:13px;font-size:21px;letter-spacing:-.035em;font-weight:600}
+.brand svg{width:39px;height:39px}
+.hero{display:grid;grid-template-columns:1fr 1.07fr;align-items:center;gap:5.3%;padding:clamp(36px,5.2vw,76px) 0}
+.label{font:600 12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--green)}
+.intro .label{margin:0 0 23px}
+h1{font-size:clamp(48px,5.65vw,83px);letter-spacing:-.055em;line-height:1.02}
+h1 em{font-weight:400;color:var(--green);letter-spacing:-.06em}
+.intro .about{font-size:clamp(17px,1.35vw,19px);max-width:465px;line-height:1.63;margin:25px 0 29px;color:#304844}
+.action{font-size:15px;font-weight:600;display:inline-flex;gap:15px;align-items:center;border-bottom:1px solid currentColor;text-decoration:none;padding-bottom:4px}
+.action span{font-size:19px}
+figure{background-color:var(--dark);background-image:radial-gradient(rgba(199,255,214,.065) .85px,transparent 1px);background-size:15px 15px;border-radius:18px;padding:clamp(23px,2.55vw,36px);color:#fffcf2;box-shadow:0 2px 0 #092b26}
+.topline{gap:10px}
+figure .label{color:var(--lime);font-size:11.5px}
+figure .source{font-size:13px;color:#dcf2e7}
+figure h2{font-size:clamp(28px,2.4vw,35px);letter-spacing:-.03em;margin:16px 0 19px}
+.chart{border-block:1px solid #427066;padding:9px 0 12px}
+.row{display:grid;grid-template-columns:1.65fr 1fr 1.25fr 1fr;align-items:center;min-height:38px;text-align:center;font:18px var(--mono);font-variant-numeric:tabular-nums}
+.row span:first-child{text-align:left;font:500 16px 'Segoe UI',Arial,sans-serif}
+.row svg{height:32px;width:100%;max-width:135px;justify-self:center;overflow:visible}
+.row svg path{stroke:currentColor;fill:none;stroke-width:2;vector-effect:non-scaling-stroke}
+.row svg circle{fill:currentColor}
+.row:first-child{font:12px 'Segoe UI',Arial,sans-serif;color:#c2dbd3;min-height:27px}
+.row:first-child span:first-child{font:inherit}
+.rna{color:var(--lime)}.prot{color:#abdedf}.act{color:var(--gold)}
+.note{font-size:12.5px;color:#c3d9d0;line-height:1.4;margin-top:11px}
+.options{display:flex;align-items:center;gap:8px;margin:16px 0 0}
+button{border:1px solid #72968c;color:#f9fff2;background:#194740;border-radius:7px;padding:11px 7px;font:600 14px 'Segoe UI',Arial,sans-serif;cursor:pointer;flex:1}
+button:hover,button[aria-pressed=true]{background:var(--lime);color:var(--dark);border-color:var(--lime)}
+#answer{margin:12px 0 0;color:#f0f7ec;font-size:15px;line-height:1.45}
+#reset{padding:3px 0;text-decoration:underline;text-underline-offset:3px;font-size:14px;color:var(--lime);background:none;border:0;margin-top:6px}
+[hidden]{display:none!important}
+.section-top{padding:32px 0 23px;gap:18px;align-items:baseline;border-top:1px solid #8fa8a0}
+.section-top p{font-size:14px;color:var(--soft)}
+section h2{font-size:clamp(37px,3.2vw,49px);letter-spacing:-.045em}
+.entry{display:grid;grid-template-columns:14% 31% 1fr;align-items:center;gap:3.2%;padding:34px 0;border-top:1px solid var(--edge)}
+.tile{display:block;width:100%;height:auto;border-radius:12px}
+h3{font-size:clamp(27px,2.15vw,32px);letter-spacing:-.035em}
+.entry .label{margin-bottom:10px;font-size:11.5px}
+.copy{color:#304844;font-size:16px;max-width:580px}
+.links{gap:12px 25px;margin-top:12px;font-size:14px;font-weight:600;flex-wrap:wrap}
+.method{display:grid;grid-template-columns:36% 1fr;gap:6%;border-top:1px solid #8fa8a0;padding:44px 0}
+.method p{color:var(--soft);max-width:640px}.method p+p{margin-top:12px}
+footer{border-top:1px solid var(--edge);padding:24px 0 36px;font-size:14px;gap:18px;color:var(--soft)}
+@media(max-width:930px){.hero{grid-template-columns:1fr 1.1fr;gap:3.5%}figure{padding:20px}.entry{grid-template-columns:14% 32% 1fr}.intro .label{font-size:11px}button{font-size:13px}h1{font-size:5.8vw}}
+@media(max-width:760px){.hero{display:block}.intro{margin:4px 0 32px}.intro .about{max-width:570px;margin:18px 0}.intro .label{margin-bottom:15px}h1{font-size:clamp(46px,10.7vw,70px)}header{padding:16px 0}.brand{gap:9px;font-size:18px}nav a:not(:last-child){display:none}nav{font-size:14px}.brand svg{width:33px;height:33px}.section-top,.method{display:block}.section-top p,.method p{margin-top:12px}.entry{grid-template-columns:20% 1fr;gap:17px 5%;padding:26px 0}.copy{grid-column:1/-1}.entry .label{margin-bottom:6px;font-size:11px}.method{padding:30px 0}.row{grid-template-columns:1.35fr .8fr .95fr 1fr}figure h2{font-size:28px}.row span:first-child{font-size:15px}.topline{gap:5px}.source,figure .label{letter-spacing:0}.options{gap:5px}button{padding:11px 4px}footer{font-size:13px}}
+@media(max-width:365px){.brand{font-size:16px}.row:first-child{font-size:11px}figure{padding:15px}button{font-size:12px}.topline{flex-wrap:wrap}nav{font-size:13px}h1{font-size:43px}.entry .label{font-size:10px}.brand svg{width:27px}}
+</style>
+</head>
+<body id="top">
+<header>
+<a class="brand" href="#top"><svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#123d36"/><path d="M12 10v22m17-22L12 22l17 10" fill="none" stroke="#ecf6df" stroke-width="2.4"/><g fill="#dafa9f"><circle cx="29" cy="10" r="3.2"/><circle cx="12" cy="22" r="3.2"/><circle cx="29" cy="32" r="3.2"/></g></svg>Nguyễn Lê Ngọc Khôi</a>
+<nav aria-label="Main"><a href="#projects">Projects</a><a href="#method">My approach</a><a href="https://github.com/Ngkh0i">GitHub ↗</a></nav>
+</header>
+<main>
+<div class="hero">
+<div class="intro">
+<p class="label">Biotechnology at HCMUT &nbsp; / &nbsp; Vietnam</p>
+<h1>How I study<br><em>bioinformatics</em></h1>
+<p class="about">I’m Khôi, a biotechnology undergraduate in Ho Chi Minh City. I build study tools in Vietnamese to test what I understand. I start with a prediction, then change a detail to see whether my explanation still holds.</p>
+<a class="action" href="#projects">Explore my projects <span aria-hidden="true">↓</span></a>
+</div>
+<figure aria-labelledby="challenge">
+<div class="topline"><span class="label">Try a BioAtlas lesson</span><a class="source" href="https://ngkh0i.github.io/hoc-tin-sinh-hoc/bioatlas/biostar-m/BS-005.html">Original in Vietnamese ↗</a></div>
+<h2 id="challenge">mRNA doubled. Did enzyme activity increase?</h2>
+<div class="chart">
+<div class="row"><span>Measure</span><span>Morning</span><span></span><span>Afternoon</span></div>
+<div class="row rna"><span>mRNA</span><span>12</span><svg aria-hidden="true" viewBox="0 0 100 32"><path d="M5 27L95 5"/><circle cx="5" cy="27" r="3.3"/><circle cx="95" cy="5" r="3.3"/></svg><span>24</span></div>
+<div class="row prot"><span>Protein</span><span>8</span><svg aria-hidden="true" viewBox="0 0 100 32"><path d="M5 16H95"/><circle cx="5" cy="16" r="3.3"/><circle cx="95" cy="16" r="3.3"/></svg><span>8</span></div>
+<div class="row act"><span>Activity</span><span id="am">?</span><svg aria-hidden="true" viewBox="0 0 100 32"><path id="trace" stroke-dasharray="3 5" d="M5 16H95"/></svg><span id="pm">?</span></div>
+</div>
+<p class="note">Simulated data. Each row has its own scale. Choose an answer to reveal the activity measurements.</p>
+<div class="options" role="group" aria-labelledby="challenge"><button>Yes</button><button>No</button><button>Can’t tell yet</button></div>
+<div id="answer" role="status" aria-live="polite"></div>
+<button id="reset" hidden>Try again</button>
+<noscript>With only RNA and protein amounts, we cannot tell. Activity fell from 6 to 3 in this example.</noscript>
+</figure>
+</div>
+<section id="projects">
+<div class="section-top"><h2>Selected projects</h2><p>All three open in Vietnamese, without a sign-in.</p></div>
+<article class="entry">
+<svg class="tile" viewBox="0 0 160 110" aria-hidden="true"><rect width="160" height="110" fill="#dbe9df"/><g stroke="#155848" stroke-width="2" fill="none"><path d="M31 83H135M31 83V23" opacity=".45"/><path d="M37 74L130 25M36 47L127 77" stroke-dasharray="3 4" opacity=".6"/></g><g fill="#156450"><circle cx="53" cy="64" r="6"/><circle cx="70" cy="48" r="4"/><circle cx="82" cy="53" r="5"/><circle cx="104" cy="30" r="5"/><circle cx="113" cy="42" r="6"/><circle cx="124" cy="25" r="4"/></g><g fill="#b65c36"><circle cx="45" cy="43" r="5"/><circle cx="66" cy="60" r="4"/><circle cx="93" cy="62" r="5"/><circle cx="107" cy="75" r="4"/><circle cx="122" cy="70" r="5"/></g></svg>
+<div><p class="label">01 &nbsp; Reading figures</p><h3>BioAtlas</h3></div>
+<div class="copy"><p>I built BioAtlas to keep a figure, its explanation and a practice notebook within reach of each other. In one exercise, I compare two PCA plots and check whether the point labels identify instruments or time points before drawing a line between samples.</p>
+<div class="links"><a href="https://ngkh0i.github.io/hoc-tin-sinh-hoc/bioatlas/1-1/#doc-cap/cap04">Compare the plots ↗</a><a href="https://ngkh0i.github.io/hoc-tin-sinh-hoc/bioatlas/biostar-m/">Browse the library ↗</a></div></div>
+</article>
+<article class="entry">
+<svg class="tile" viewBox="0 0 160 110" aria-hidden="true"><rect width="160" height="110" fill="#f5e7cc"/><defs><g id="sprout"><path d="M0 0v-42" fill="none" stroke="#635327" stroke-width="2"/><path fill="#547355" d="M0-10Q-17-9-18-23Q-4-23 0-10M0-32Q-15-33-16-46Q-3-46 0-32"/><path fill="#90a252" d="M0-18Q15-18 18-32Q3-32 0-18M0-38Q14-38 15-52Q1-51 0-38"/><path d="M-12 0H12L8 14H-8Z" fill="#b6613f"/></g></defs><use href="#sprout" x="39" y="69"/><use href="#sprout" transform="translate(80 66) scale(1.14)"/><use href="#sprout" x="121" y="69"/><path stroke="#ad8c5d" d="M18 84H142"/></svg>
+<div><p class="label">02 &nbsp; Practicing analysis</p><h3>Bioinformatics<br>Study Desk</h3></div>
+<div class="copy"><p>I organized 24 practice projects around decisions about data. If I measure four leaves on each of three plants, how many plants have I studied? Averaging the four measurements for each plant gives me three values to compare, even though my table has twelve rows.</p>
+<div class="links"><a href="https://ngkh0i.github.io/hoc-tin-sinh-hoc/06_Learning_Web/index.html#projects">Explore the exercises ↗</a><a href="https://github.com/Ngkh0i/hoc-tin-sinh-hoc">GitHub repository ↗</a></div></div>
+</article>
+<article class="entry">
+<svg class="tile" viewBox="0 0 160 110" aria-hidden="true"><rect width="160" height="110" fill="#dee7ef"/><path d="M25 30Q59 20 80 35Q103 20 135 30V87Q106 79 80 92Q53 79 25 87Z" fill="#345a75"/><path d="M30 24Q59 14 80 29Q103 14 130 24V81Q106 73 80 86Q53 73 30 81Z" fill="#fbfaf5" stroke="#345a75" stroke-width="1.7"/><path d="M80 29V86M39 37Q54 33 70 40M39 48Q54 44 70 51M39 59Q54 55 70 62M39 70Q54 66 62 70M92 63Q105 57 121 61M92 72Q105 66 121 70" fill="none" stroke="#577596" stroke-width="1.5"/><path d="M95 43L103 50L119 32" fill="none" stroke="#ae5933" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div><p class="label">03 &nbsp; Planning revision</p><h3>Semester Handbook</h3></div>
+<div class="copy"><p>I wanted a way to decide what to revisit across eight university courses. I organized my notes by chapter, linked them to practice questions and added a review view. I can start with a question I missed and go back to the concept behind it.</p>
+<div class="links"><a href="https://ngkh0i.github.io/hoc-hk262/">Open the handbook ↗</a><a href="https://github.com/Ngkh0i/hoc-hk262">GitHub repository ↗</a></div></div>
+</article>
+</section>
+<section class="method" id="method"><h2>How I work</h2>
+<div><p>I use a simple test when I review a lesson. Could I explain the answer to someone who has never seen the chart? If my explanation still sounds convincing after I hide the measurement it depends on, I need to rewrite it.</p>
+<p>I choose the learning questions, plan the exercises and review the results. I use AI to help draft explanations, write code and test the interfaces. These are personal study projects, and I’m still building my skills in biological data analysis.</p></div></section>
+</main>
+<footer><span>Nguyễn Lê Ngọc Khôi</span><a href="#top">Back to top ↑</a></footer>
+<script>
+const byId=id=>document.getElementById(id);
+const choices=[...document.querySelectorAll('.options button')];
+function show(i){
+ const open=i>=0;
+ byId('am').textContent=open?'6':'?';
+ byId('pm').textContent=open?'3':'?';
+ byId('trace').setAttribute('d',open?'M5 5L95 27':'M5 16H95');
+ byId('trace').setAttribute('stroke-dasharray',open?'none':'3 5');
+ choices.forEach((button,index)=>button.setAttribute('aria-pressed',String(index===i)));
+ byId('answer').textContent=open?['More mRNA alone cannot tell us how active the enzyme is.','That matches the outcome, but we needed the activity measurements to know.','Exactly. Neither mRNA nor protein abundance tells us enough here.'][i]+' Activity fell from 6 to 3 while protein abundance stayed at 8. These two readings cannot tell us why.':'';
+ byId('reset').hidden=!open;
+}
+choices.forEach((btn,i)=>btn.addEventListener('click',()=>show(i)));
+byId('reset').addEventListener('click',()=>{show(-1);choices[0].focus()});
+show(-1);
+</script>
+</body></html>
